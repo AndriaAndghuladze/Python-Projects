@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post List</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f8;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Navbar-ის სტილები */
+        .navbar {
+            width: 100%;
+            background-color: #ffffff;
+            padding: 15px 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: flex-end; /* ღილაკები გამოჩნდება მარჯვნივ */
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .nav-btn {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 6px;
+            background-color: #eef2f5;
+            transition: background-color 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .nav-btn:hover {
+            background-color: #e0e6ed;
+        }
+
+        .btn-login, .btn-add-product {
+            background-color: #0095f6;
+            color: white;
+        }
+
+        .btn-login:hover, .btn-add-product:hover {
+            background-color: #0077cc;
+        }
+        /* დასასრული Navbar-ის სტილები */
+
+        .main-content {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 20px 40px 20px;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            color: #1a1a1a;
+            font-size: 2rem;
+        }
+
+        .feed-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .post-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            border: 1px solid #e1e8ed;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .post-card:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .post-header h3 {
+            font-size: 1.1rem;
+            color: #111;
+            font-weight: 600;
+        }
+
+        .post-description {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #444;
+            margin-bottom: 15px;
+        }
+
+        .post-image-container {
+            width: 100%;
+            overflow: hidden;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background-color: #f0f0f0;
+        }
+
+        .post-image-container img {
+            width: 100%;
+            max-height: 450px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .post-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .like-button {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            color: #555;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .like-button img {
+            transition: transform 0.1s ease;
+        }
+
+        .like-button:hover img {
+            transform: scale(1.15);
+        }
+
+        .btn {
+            background-color: #eef2f5;
+            color: #333;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.85rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn:hover {
+            background-color: #e0e6ed;
+        }
+
+        .btn-danger {
+            background-color: #ffebe9;
+            color: #cf222e;
+            margin-left: auto;
+        }
+
+        .btn-danger:hover {
+            background-color: #ffe0bd;
+        }
+
+        .comment-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed #e1e8ed;
+        }
+
+        .comment-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .comment-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.9rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .comment-input:focus {
+            border-color: #0095f6;
+        }
+
+        .btn-submit {
+            background-color: #0095f6;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-submit:hover {
+            background-color: #0077cc;
+        }
+    </style>
+    {% load static %}
+</head>
+<body>
+
+
+    <div class="navbar">
+        {% if user.is_authenticated %}
+            <a href="{% url 'post_add' %}" class="nav-btn btn-add-product">Add Product</a>
+            <a href="{% url 'profile' %}" class="nav-btn btn-profile">Profile</a>
+        {% else %}
+            <a href="{% url 'login' %}" class="nav-btn btn-login">Login</a>
+            <a href="{% url 'register' %}" class="nav-btn btn-register">Register</a>
+        {% endif %}
+    </div>
+
+
+    <div class="main-content">
+        <h1>Post List</h1>
+
+        <div class="feed-container">
+            {% for post in posts %}
+            <div class="post-card">
+                
+                <div class="post-header">
+                    <h3>{{ post.user }}</h3>
+                </div>
+
+                <p class="post-description">{{ post.description }}</p>
+
+                {% if post.image %}
+                    <div class="post-image-container">
+                        <img src="{{ post.image.url }}" alt="Post image">
+                    </div>
+                {% endif %}
+
+                <div class="post-actions">
+                    <a href="{% url 'post_like' post.id %}" class="like-button">
+                        
+                        {% if user in post.likes.all  %}
+                        <img src="{% static 'img/like.png' %}" alt="Like" width="22">
+                        {% else %}
+                        <img src="{% static 'img/like (1).png' %}" alt="Like" width="22">
+                        {% endif %} 
+                        <span>{{ post.likes.count }}</span>
+
+                    </a>
+
+                    {% if comment_post == post %}
+                        <a href="{% url 'post_list' %}" class="btn">დახურვა</a>
+                    {% else %}
+                        <a href="{% url 'post_comment' post.id %}" class="btn">კომენტარი</a>
+                    {% endif %}
+
+                    {% if current_user == post.user %}
+                        <a href="{% url 'post_delete' post.id %}" class="btn btn-danger">წაშლა</a>
+                    {% endif %}
+
+                    
+                </div>
+
+                {% if comment_post == post %}
+                    <div>
+                        {% for comment in comments %}
+                            <div>
+                                {{comment.user.username}}
+                                {{comment.comment}}
+                                <img src="{{comment.user.avatar.url}}" alt=""  width="30px" style="border-radius: 50%">
+                                
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="comment-section">
+                        <form method="POST" class="comment-form">
+                            {% csrf_token %}
+                            <input type="text" class="comment-input" placeholder="დაწერეთ კომენტარი..." name="comment" required>
+                            <button type="submit" class="btn-submit">გაგზავნა</button>
+                        </form>
+                    </div>
+                {% endif %}
+
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</body>
+</html>
